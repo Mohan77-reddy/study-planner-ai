@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Study Planner</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      text-align: center;
+      padding: 20px;
+      background: #1e293b;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    .container {
+      padding: 20px;
+      max-width: 800px;
+      margin: auto;
+    }
+    input, button {
+      padding: 10px;
+      margin: 5px 0;
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+    }
+    input {
+      background: #1e293b;
+      color: white;
+    }
+    button {
+      background: #38bdf8;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    button:hover {
+      background: #0ea5e9;
+    }
+    .task {
+      background: #1e293b;
+      margin: 10px 0;
+      padding: 10px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .completed {
+      text-decoration: line-through;
+      opacity: 0.6;
+    }
+    .progress {
+      margin-top: 20px;
+      background: #1e293b;
+      padding: 10px;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>AI Study Planner</header>
+  <div class="container">
+    <input type="text" id="subject" placeholder="Enter subject/task">
+    <button onclick="addTask()">Add Task</button>
+
+    <div id="taskList"></div>
+
+    <div class="progress">
+      <p id="progressText">Progress: 0%</p>
+    </div>
+
+    <button onclick="getAISuggestion()">Get AI Suggestion</button>
+    <p id="aiOutput"></p>
+  </div>
+
+  <script>
+    let tasks = [];
+
+    function addTask() {
+      const input = document.getElementById('subject');
+      if (input.value === '') return;
+
+      tasks.push({ name: input.value, done: false });
+      input.value = '';
+      renderTasks();
+    }
+
+    function toggleTask(index) {
+      tasks[index].done = !tasks[index].done;
+      renderTasks();
+    }
+
+    function renderTasks() {
+      const list = document.getElementById('taskList');
+      list.innerHTML = '';
+
+      tasks.forEach((task, index) => {
+        const div = document.createElement('div');
+        div.className = 'task';
+
+        const name = document.createElement('span');
+        name.textContent = task.name;
+        if (task.done) name.classList.add('completed');
+
+        const btn = document.createElement('button');
+        btn.textContent = task.done ? 'Undo' : 'Done';
+        btn.onclick = () => toggleTask(index);
+
+        div.appendChild(name);
+        div.appendChild(btn);
+        list.appendChild(div);
+      });
+
+      updateProgress();
+    }
+
+    function updateProgress() {
+      const done = tasks.filter(t => t.done).length;
+      const total = tasks.length;
+      const percent = total === 0 ? 0 : Math.round((done / total) * 100);
+      document.getElementById('progressText').textContent = `Progress: ${percent}%`;
+    }
+
+    function getAISuggestion() {
+      const done = tasks.filter(t => t.done).length;
+      const total = tasks.length;
+
+      let suggestion = '';
+
+      if (total === 0) {
+        suggestion = 'Add tasks to get suggestions.';
+      } else if (done / total < 0.5) {
+        suggestion = 'You are behind schedule. Try focusing on 1 subject at a time.';
+      } else if (done / total < 1) {
+        suggestion = 'Good progress! Stay consistent and finish remaining tasks.';
+      } else {
+        suggestion = 'Excellent! All tasks completed. Revise once for better retention.';
+      }
+
+      document.getElementById('aiOutput').textContent = suggestion;
+    }
+  </script>
+</body>
+</html>
